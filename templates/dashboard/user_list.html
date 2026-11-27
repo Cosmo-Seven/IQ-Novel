@@ -274,9 +274,41 @@
             <form action="{% url 'gem_fill' n_user.id %}" method="POST">
                 {% csrf_token %}
                 <div class="modal-body">
-                    <div>
-                        <label class="form-label" for="gem_fill">gem_amount</label>
-                        <input class="form-control" type="number" name="gem">
+                    <div class="mb-3 d-flex align-items-center">
+                        <a href="javascript:void(0);" class="avatar avatar-md me-2">
+                            <img src="{% if n_user.profile %}{{ n_user.profile.url }}{% else %}{% static 'dashboard/images/no-profile.png' %}{% endif %}"
+                                alt="{{ n_user.username }}">
+                        </a>
+                        <div>
+                            <div class="fw-semibold text-dark">{{ n_user.username }}</div>
+                            <small class="text-muted">{{ n_user.email }}</small>
+                        </div>
+                    </div>
+                    <div class="mb-3">
+                        <label class="form-label" for="gem_fill_{{ n_user.id }}">{% translate 'gem_amount' request.session.language %}</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white text-danger border-end-0">
+                                <i class="ti ti-diamond"></i>
+                            </span>
+                            <input class="form-control border-start-0 js-gem-number" id="gem_fill_{{ n_user.id }}" type="text"
+                                name="gem" inputmode="numeric" autocomplete="off" required placeholder="0">
+                            <span class="input-group-text">Gems</span>
+                        </div>
+                        <small class="text-muted">
+                            Current balance: <strong>{{ n_user.gem }}</strong> Gems
+                        </small>
+                    </div>
+                    <div class="mb-2">
+                        <label class="form-label" for="gem_price_{{ n_user.id }}">{% translate 'price' request.session.language %}</label>
+                        <div class="input-group">
+                            <span class="input-group-text bg-white text-success border-end-0">
+                                <i class="ti ti-cash"></i>
+                            </span>
+                            <input class="form-control border-start-0 js-gem-number" id="gem_price_{{ n_user.id }}" type="text"
+                                name="price" inputmode="numeric" autocomplete="off" placeholder="0">
+                            <span class="input-group-text">MMK</span>
+                        </div>
+                        <small class="text-muted">Gem order list မှာ ဒီ price ကို ပြပေးမယ်။</small>
                     </div>
                 </div>
                 <div class="modal-footer">
@@ -288,4 +320,32 @@
     </div>
 </div>
 {% endfor %}
+
+<script>
+    (function () {
+        // Gem amount / price ကို လွတ်လပ်စွာ typing ရိုက်နိုင်ပြီး digit သာ လက်ခံမယ် + comma ခြားပြမယ်
+        function formatNumber(el) {
+            var caret = el.selectionStart;
+            var before = el.value.length;
+            var digits = el.value.replace(/[^0-9]/g, "").replace(/^0+(?=\d)/, "");
+            el.value = digits.replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+            var pos = caret + (el.value.length - before);
+            try { el.setSelectionRange(pos, pos); } catch (e) { }
+        }
+
+        document.addEventListener("input", function (e) {
+            var el = e.target;
+            if (el && el.classList && el.classList.contains("js-gem-number")) {
+                formatNumber(el);
+            }
+        });
+
+        document.addEventListener("keypress", function (e) {
+            var el = e.target;
+            if (!el || !el.classList || !el.classList.contains("js-gem-number")) return;
+            if (e.ctrlKey || e.metaKey || e.altKey) return;
+            if (e.key.length === 1 && !/[0-9]/.test(e.key)) e.preventDefault();
+        });
+    })();
+</script>
 {% endblock %}

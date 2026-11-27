@@ -153,10 +153,39 @@ def gem_delete(request, pk):
     messages.success(request, DELETE)
     return redirect("gem_list")
 
+def _to_int(value):
+    """Form input ကို int ပြောင်း ('1,000' လို comma ပါလာရင်လည်း ရ)"""
+    try:
+        return int(str(value or "").replace(",", "").strip() or 0)
+    except (TypeError, ValueError):
+        return 0
+
+
 @login_required("dashboard_login")
 def gem_fill_view(request, pk):
     user = get_object_or_404(UserModel, id=pk)
-    user.gem = request.POST.get("gem")
-    user.save()
-    messages.success(request, "Gem fill successfully")
+    if request.method != "POST":
+        return redirect("user_list")
+
+    amount = _to_int(request.POST.get("gem"))
+    price = _to_int(request.POST.get("price"))
+
+    if amount <= 0:
+        messages.error(request, "Please enter a valid gem amount.")
+        return redirect("user_list")
+
+    with transaction.atomic():
+        GemOrderModel.objects.create(
+            user=user,
+            gem=None,
+            gem_amount=amount,
+            price=price,
+            status=GemOrderModel.STATUS_APPROVED,
+            approved_by=request.user,
+            admin_note="Manual gem fill by admin",
+        )
+        user.gem = (user.gem or 0) + amount
+        user.save(update_fields=["gem"])
+
+    messages.success(request, f"{amount} gems filled successfully")
     return redirect("user_list")

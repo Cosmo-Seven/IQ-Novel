@@ -49,6 +49,7 @@
                                 <th>{% translate 'table_no' request.session.language %}</th>
                                 <th>{% translate 'date' request.session.language %}</th>
                                 <th>{% translate 'user' request.session.language %}</th>
+                                <th>Source</th>
                                 <th>{% translate 'transaction_id' request.session.language %}</th>
                                 <th>{% translate 'gem_amount' request.session.language %}</th>
                                 <th>{% translate 'price' request.session.language %}</th>
@@ -62,13 +63,48 @@
                                 <td>{{ forloop.counter0|add:page_obj.start_index }}</td>
                                 <td>{{ order.created_at|date:'d M Y H:i' }}</td>
                                 <td>
-                                    <div class="fw-semibold text-dark">{{ order.user.username }}</div>
-                                    <small class="text-muted">{{ order.user.email }}</small>
+                                    <div class="d-flex align-items-center">
+                                        <a href="javascript:void(0);" class="avatar avatar-md me-2">
+                                            <img src="{% if order.user.profile %}{{ order.user.profile.url }}{% else %}{% static 'dashboard/images/no-profile.png' %}{% endif %}"
+                                                alt="{{ order.user.username }}">
+                                        </a>
+                                        <div>
+                                            <div class="fw-semibold text-dark">{{ order.user.username }}</div>
+                                            <small class="text-muted">{{ order.user.email }}</small>
+                                        </div>
+                                    </div>
                                 </td>
-                                <td>{{ order.transaction_id }}</td>
-                                <td><i class="bi bi-gem-fill text-danger me-1"></i>{{ order.gem_amount|intcomma }} Gems
+                                <td>
+                                    {% if order.gem %}
+                                    <span class="badge rounded-pill bg-primary-transparent text-primary">
+                                        <i class="ti ti-shopping-cart me-1"></i>Purchase
+                                    </span>
+                                    {% else %}
+                                    <span class="badge rounded-pill bg-info-transparent text-info">
+                                        <i class="ti ti-user-check me-1"></i>Admin Fill
+                                    </span>
+                                    {% endif %}
                                 </td>
-                                <td>{{ order.price|intcomma }} MMK</td>
+                                <td>
+                                    {% if order.gem %}
+                                    {{ order.transaction_id }}
+                                    {% else %}
+                                    <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
+                                <td>
+                                    <span class="fw-semibold text-dark">
+                                        {% if not order.gem %}<span class="text-success">+</span>{% endif %}<i class="bi bi-gem-fill text-danger me-1"></i>{{ order.gem_amount|intcomma }}
+                                    </span>
+                                    <small class="text-muted">Gems</small>
+                                </td>
+                                <td>
+                                    {% if order.price %}
+                                    {{ order.price|intcomma }} MMK
+                                    {% else %}
+                                    <span class="text-muted">—</span>
+                                    {% endif %}
+                                </td>
                                 <td>
                                     <span
                                         class="badge bg-{% if order.status == 'approved' %}success{% elif order.status == 'pending' %}warning{% else %}danger{% endif %} text-{% if order.status == 'approved' %}white{% else %}dark{% endif %}">
@@ -95,7 +131,7 @@
                             </tr>
                             {% empty %}
                             <tr>
-                                <td colspan="8" class="text-center text-muted">No gem orders found.</td>
+                                <td colspan="9" class="text-center text-muted">No gem orders found.</td>
                             </tr>
                             {% endfor %}
                         </tbody>
@@ -115,7 +151,9 @@
     <div class="modal-dialog modal-lg">
         <div class="modal-content">
             <div class="modal-header">
-                <h5 class="modal-title">Order {{ order.order_id|default:order.id }} Details</h5>
+                <h5 class="modal-title">
+                    {% if order.gem %}Order {{ order.transaction_id }}{% else %}Admin Fill #{{ order.id }}{% endif %} - Details
+                </h5>
                 <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">×</span>
                 </button>
@@ -130,15 +168,26 @@
                         </p>
                     </div>
                     <div class="col-md-6">
-                        <h6>Price</h6>
+                        <h6>Order Information</h6>
                         <p>
-                            Gem: {{ order.gem_amount }}<br>
-                            Price: {{ order.price }} MMK
+                            <strong>Source:</strong>
+                            {% if order.gem %}
+                            <span class="badge rounded-pill bg-primary-transparent text-primary">Purchase</span>
+                            {% else %}
+                            <span class="badge rounded-pill bg-info-transparent text-info">Admin Fill</span>
+                            {% endif %}<br>
+                            <strong>Gem:</strong> {{ order.gem_amount|intcomma }} Gems<br>
+                            <strong>Price:</strong>
+                            {% if order.price %}{{ order.price|intcomma }} MMK{% else %}&mdash;{% endif %}<br>
+                            {% if not order.gem %}
+                            <strong>Filled by:</strong> {{ order.approved_by.username|default:'&mdash;' }}<br>
+                            {% endif %}
                         </p>
                     </div>
                 </div>
 
 
+                {% if order.gem %}
                 <!-- Payment Screenshot -->
                 <div class="mb-4">
                     <h6 class="mb-3 d-flex align-items-center">
@@ -174,6 +223,27 @@
                         {% endif %}
                     </div>
                 </div>
+                {% else %}
+                <!-- Admin Manual Fill -->
+                <div class="mb-4">
+                    <h6 class="mb-3 d-flex align-items-center">
+                        <i class="ti ti-user-check text-info me-2 fs-5"></i>
+                        Admin Fill
+                    </h6>
+                    <div class="bg-info-transparent p-3 rounded-3 border">
+                        <div class="d-flex align-items-center gap-2">
+                            <i class="ti ti-circle-check text-success fs-4"></i>
+                            <div>
+                                <p class="mb-0 fw-medium text-dark">
+                                    {{ order.gem_amount|intcomma }} Gems filled manually by admin
+                                    {% if order.price %}・{{ order.price|intcomma }} MMK{% endif %}.
+                                </p>
+                                <small class="text-muted">{{ order.admin_note|default:'No note provided.' }}</small>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                {% endif %}
 
             </div>
             <div class="modal-footer">
