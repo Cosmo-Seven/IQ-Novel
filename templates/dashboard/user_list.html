@@ -192,7 +192,7 @@
                         {% include 'dashboard/forms/user_form.html' %}
                         <div class="modal-footer">
                             <button type="button" class="btn me-2 btn-secondary" data-bs-dismiss="modal">{% translate 'close' request.session.language %}</button>
-                            <button type="submit" class="btn btn-primary">{% translate 'save' request.session.language  %}</button>
+                            <button type="submit" class="btn btn-primary">{% translate 'save' request.session.language %}</button>
                         </div>
                     </form>
                 </div>
@@ -248,7 +248,7 @@
                         {% csrf_token %}
                         <button type="button" class="p-2 px-3 shadow-none btn me-2 btn-secondary fs-13 fw-medium"
                             data-bs-dismiss="modal">{% translate 'no' request.session.language %}</button>
-                        <button type="submit" class="p-2 px-3 btn btn-primary fs-13 fw-medium">{% translate 'yes'  request.session.language %}</button>
+                        <button type="submit" class="p-2 px-3 btn btn-primary fs-13 fw-medium">{% translate 'yes' request.session.language %}</button>
                     </form>
                 </div>
             </div>
@@ -290,8 +290,8 @@
                             <span class="input-group-text bg-white text-danger border-end-0">
                                 <i class="ti ti-diamond"></i>
                             </span>
-                            <input class="form-control border-start-0 js-gem-number" id="gem_fill_{{ n_user.id }}" type="text"
-                                name="gem" inputmode="numeric" autocomplete="off" required placeholder="0">
+                            <input class="form-control border-start-0 js-gem-number" id="gem_fill_{{ n_user.id }}"
+                                type="text" name="gem" inputmode="numeric" autocomplete="off" required placeholder="0">
                             <span class="input-group-text">Gems</span>
                         </div>
                         <small class="text-muted">
@@ -304,11 +304,11 @@
                             <span class="input-group-text bg-white text-success border-end-0">
                                 <i class="ti ti-cash"></i>
                             </span>
-                            <input class="form-control border-start-0 js-gem-number" id="gem_price_{{ n_user.id }}" type="text"
-                                name="price" inputmode="numeric" autocomplete="off" placeholder="0">
+                            <input class="form-control border-start-0 js-gem-number" id="gem_price_{{ n_user.id }}"
+                                type="text" name="price" inputmode="numeric" autocomplete="off" placeholder="0">
                             <span class="input-group-text">MMK</span>
                         </div>
-                        <small class="text-muted">Gem order list မှာ ဒီ price ကို ပြပေးမယ်။</small>
+                        <small class="text-muted"> price per gem</small>
                     </div>
                 </div>
                 <div class="modal-footer">

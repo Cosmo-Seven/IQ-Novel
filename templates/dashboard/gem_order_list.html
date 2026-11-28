@@ -85,13 +85,7 @@
                                     </span>
                                     {% endif %}
                                 </td>
-                                <td>
-                                    {% if order.gem %}
-                                    {{ order.transaction_id }}
-                                    {% else %}
-                                    <span class="text-muted">—</span>
-                                    {% endif %}
-                                </td>
+                                <td>{{ order.transaction_id }}</td>
                                 <td>
                                     <span class="fw-semibold text-dark">
                                         {% if not order.gem %}<span class="text-success">+</span>{% endif %}<i class="bi bi-gem-fill text-danger me-1"></i>{{ order.gem_amount|intcomma }}
@@ -152,7 +146,7 @@
         <div class="modal-content">
             <div class="modal-header">
                 <h5 class="modal-title">
-                    {% if order.gem %}Order {{ order.transaction_id }}{% else %}Admin Fill #{{ order.id }}{% endif %} - Details
+                    {% if order.gem %}Order {{ order.transaction_id }}{% else %}Admin Fill {{ order.transaction_id }}{% endif %} - Details
                 </h5>
                 <button type="button" class="close" data-bs-dismiss="modal" aria-label="Close">
                     <span aria-hidden="true">×</span>
