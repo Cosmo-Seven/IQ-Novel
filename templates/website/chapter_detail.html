@@ -501,15 +501,15 @@
   }
 
   .reader-content.fs-small {
-    font-size: 1rem;
+    font-size: 1.05rem;
   }
 
   .reader-content.fs-medium {
-    font-size: 2rem;
+    font-size: 1.2rem;
   }
 
   .reader-content.fs-large {
-    font-size: 3rem;
+    font-size: 1.42rem;
   }
 
   .reader-content img {
@@ -1405,6 +1405,22 @@
     }
 
     /* ---------------- Settings ---------------- */
+    // CKEditor က သိမ်းထားတဲ့ inline font-size (px) က reader ရဲ့ small/medium/large ကို
+    // override လုပ်နေတာကြောင့် px ကို em ပြောင်းပြီး reader အရွယ်အလိုက် အချိုးကျ ချဲ့/ချုံ့စေ
+    function normalizeAuthorFontSizes(scope) {
+      if (!scope) return;
+      var nodes = scope.querySelectorAll('[style*="font-size"]');
+      for (var i = 0; i < nodes.length; i++) {
+        var fs = nodes[i].style.fontSize;
+        if (!fs) continue;
+        var m = /^([0-9.]+)px$/i.exec(fs);
+        if (!m) continue;
+        var em = parseFloat(m[1]) / 16; // 16px = 1em (base)
+        if (!isFinite(em) || em <= 0) continue;
+        nodes[i].style.fontSize = (Math.round(em * 1000) / 1000) + 'em';
+      }
+    }
+
     function applyFontSize(size) {
       if (SIZES.indexOf(size) === -1) size = 'medium';
       SIZES.forEach(function (s) { content.classList.remove('fs-' + s); });
@@ -1606,6 +1622,7 @@
       copyHtml('.reader-chapter-title', nextRoot);
       copyHtml('.reader-masthead', nextRoot);
       copyHtml('#chapterContent', nextRoot);
+      normalizeAuthorFontSizes(content);
       copyHtml('.reader-chapter-nav-inner', nextRoot);
       copyHtml('.reader-rail-left', nextRoot);
       copyHtml('.reader-rail-right', nextRoot);
@@ -1718,6 +1735,7 @@
     if (savedMode === 'slide') savedMode = 'horizontal';
     if (savedMode !== 'horizontal') savedMode = 'vertical';
 
+    normalizeAuthorFontSizes(content);
     applyFontSize(savedSize);
     applyWidth(savedWidth);
     applyTheme(savedTheme);

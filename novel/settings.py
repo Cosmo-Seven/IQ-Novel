@@ -208,7 +208,7 @@ CKEDITOR_CONFIGS = {
             ['RemoveFormat']
             
         ],
-        "format_tags": "p;h1;h2;h3;h4;h5;h6;pre",
+        # "format_tags": "p;h1;h2;h3;h4;h5;h6;pre",
         'removePlugins': 'elementspath,resize',
         'allowedContent': True,
         'extraAllowedContent': 'p;span;ul;li;ol;a;strong;em;u;s;div{text-align};*[align]',

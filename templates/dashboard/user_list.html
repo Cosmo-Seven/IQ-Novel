@@ -192,7 +192,7 @@
                         {% include 'dashboard/forms/user_form.html' %}
                         <div class="modal-footer">
                             <button type="button" class="btn me-2 btn-secondary" data-bs-dismiss="modal">{% translate 'close' request.session.language %}</button>
-                            <button type="submit" class="btn btn-primary">{% translate 'save' request.session.language %}</button>
+                            <button type="submit" class="btn btn-primary">{% translate 'save' request.session.language  %}</button>
                         </div>
                     </form>
                 </div>
@@ -248,7 +248,7 @@
                         {% csrf_token %}
                         <button type="button" class="p-2 px-3 shadow-none btn me-2 btn-secondary fs-13 fw-medium"
                             data-bs-dismiss="modal">{% translate 'no' request.session.language %}</button>
-                        <button type="submit" class="p-2 px-3 btn btn-primary fs-13 fw-medium">{% translate 'yes' request.session.language %}</button>
+                        <button type="submit" class="p-2 px-3 btn btn-primary fs-13 fw-medium">{% translate 'yes'request.session.language %}</button>
                     </form>
                 </div>
             </div>
