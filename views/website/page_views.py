@@ -865,9 +865,12 @@ def page404(request):
 # ========================
 # Account Deletion Views
 # ========================
-@login_required("website_login")
 def request_account_deletion(request):
     if request.method == "POST":
+        if not request.user.is_authenticated:
+            messages.warning(request, "Please log in to submit an account deletion request.")
+            return redirect("website_login")
+
         reason = request.POST.get("reason", "").strip()
 
         existing_request = AccountDeletionRequestModel.objects.filter(
