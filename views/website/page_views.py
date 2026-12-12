@@ -917,6 +917,10 @@ def privacy_policy(request):
     return render(request, "website/privacy_policy.html")
 
 
+def privacy_policy_update(request):
+    return render(request, "website/privacy_policy_update.html")
+
+
 @login_required("dashboard_login")
 def vapid_public_key(request):
     return JsonResponse({"publicKey": settings.VAPID_PUBLIC_KEY})

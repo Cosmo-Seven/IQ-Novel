@@ -197,6 +197,7 @@ urlpatterns = (
         path("account/delete/", website_page_views.request_account_deletion, name="request_account_deletion"),
         path("cancel/account/delete/", website_page_views.cancel_account_deletion_request, name="cancel_account_deletion_request"),
         path("privacy-policy/", website_page_views.privacy_policy, name="privacy_policy"),
+        path("privacy-policy-update/", website_page_views.privacy_policy_update, name="privacy_policy_update"),
 
         path("api/vapid-key/", website_page_views.vapid_public_key, name="vapid_public_key"),
         path("api/novels/<uuid:novel_id>/subscribe/", website_page_views.novel_subscribe, name="novel_subscribe"),
